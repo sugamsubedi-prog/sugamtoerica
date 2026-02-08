@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For You ❤️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  background: radial-gradient(circle at top, #2b0033, #000010);
+  overflow: hidden;
+  font-family: "Segoe UI", sans-serif;
+  color: white;
+}
+
+/* Start card */
+#card {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 20;
+}
+
+h1 { font-size: 2.4rem; margin-bottom: 30px; }
+
+button {
+  padding: 14px 36px;
+  font-size: 1.2rem;
+  border: none;
+  border-radius: 40px;
+  cursor: pointer;
+  margin: 10px;
+}
+
+#yes { background: #ff4f9a; color: white; }
+#no  { background: white; color: #ff4f9a; position: relative; z-index: 30; }
+
+/* Dialogue */
+#dialogue {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 90%;
+  text-align: center;
+  font-size: 1.8rem;
+  opacity: 0;
+  transition: opacity 1s ease;
+  z-index: 10;
+}
+
+/* Photo layer */
+#stack {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.photo {
+  position: absolute;
+  max-width: 70vw;
+  max-height: 45vh;
+  border-radius: 16px;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.8);
+  transition: opacity 2s ease, transform 2s ease, left 2.5s ease, top 2.5s ease;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+}
+
+.photo.show {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* Heart */
+#heart {
+  position: fixed;
+  top: 46%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 4.5rem;
+  opacity: 0;
+  transition: opacity 2s ease;
+  z-index: 12;
+}
+
+/* Final photo */
+#finalPhoto {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  max-width: 85vw;
+  max-height: 65vh;
+  transform: translate(-50%, -50%) scale(0.9);
+  opacity: 0;
+  border-radius: 26px;
+  box-shadow: 0 0 120px rgba(255,105,180,1);
+  transition: opacity 2.5s ease, transform 2.5s ease;
+  animation: dance 4s infinite ease-in-out;
+  z-index: 15;
+}
+
+@keyframes dance {
+  0%   { transform: translate(-50%, -50%) rotate(-2deg) scale(1); }
+  50%  { transform: translate(-50%, -50%) rotate(2deg) scale(1.03); }
+  100% { transform: translate(-50%, -50%) rotate(-2deg) scale(1); }
+}
+
+/* Love text */
+#loveText {
+  position: fixed;
+  top: calc(50% + 34vh);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 2.2rem;
+  opacity: 0;
+  transition: opacity 2s ease;
+  z-index: 16;
+}
+</style>
+</head>
+
+<body>
+
+<div id="card">
+  <h1>Will you be my Valentine? ❤️</h1>
+  <div>
+    <button id="yes" onclick="accept()">YES 💖</button>
+    <button id="no">NO 😜</button>
+  </div>
+</div>
+
+<div id="dialogue"></div>
+<div id="stack"></div>
+
+<audio id="music">
+  <source src="music.mpeg" type="audio/mpeg">
+</audio>
+
+<script>
+/* NO button */
+const noBtn = document.getElementById("no");
+noBtn.addEventListener("mouseover", () => {
+  noBtn.style.transform =
+    `translate(${Math.random()*250-125}px, ${Math.random()*160-80}px)`;
+});
+
+/* Dialogue */
+const dialogueLines = [
+  { text: "Upahar swaroop yo tasbeer maya garne haru lai,", d: 3000 },
+  { text: "Bhalai choto hola yaha sabai drishya atauna lai", d: 3000 },
+  { text: "Jindagi narahos, rahi rahanecha yesma kaid pal haru,", d: 3000 },
+  { text: "Timi chau, timro pyaro manche cha. Tyo bhanda aru ke nai chahincha euta maya garne byakti lai.", d: 6000 },
+{text: "TIMI NAI HAU.",d:3000},
+];
+
+const images = Array.from({ length: 20 }, (_, i) => `img${i+1}.jpeg`);
+
+const dialogueBox = document.getElementById("dialogue");
+const stack = document.getElementById("stack");
+const music = document.getElementById("music");
+
+let photoEls = [];
+
+function accept() {
+  document.getElementById("card").style.display = "none";
+  music.play().catch(()=>{});
+  playDialogue(0);
+}
+
+function playDialogue(i) {
+  if (i >= dialogueLines.length) {
+    dialogueBox.style.opacity = 0;
+    showSinglePhotos(); // IMMEDIATE
+    return;
+  }
+  dialogueBox.innerText = dialogueLines[i].text;
+  dialogueBox.style.opacity = 1;
+
+  setTimeout(() => {
+    dialogueBox.style.opacity = 0;
+    setTimeout(() => playDialogue(i+1), 600);
+  }, dialogueLines[i].d);
+}
+
+/* STEP 1: One-by-one centered photos */
+function showSinglePhotos() {
+  images.slice(0, -1).forEach((src, i) => {
+    setTimeout(() => {
+      const img = document.createElement("img");
+      img.src = src;
+      img.className = "photo";
+      img.style.left = "50%";
+      img.style.top = "52%";
+      stack.appendChild(img);
+      photoEls.push(img);
+
+      requestAnimationFrame(() => img.classList.add("show"));
+    }, i * 2300);
+  });
+
+  setTimeout(formRectangle, images.length * 2300 + 500);
+}
+
+/* STEP 2: Rectangle (above center) */
+function formRectangle() {
+  const cols = 4;
+  const spacingX = Math.min(150, window.innerWidth / 5);
+  const spacingY = 130;
+  const startX = window.innerWidth / 2 - (cols - 1) * spacingX / 2;
+  const startY = window.innerHeight / 2 - 220;
+
+  photoEls.forEach((img, i) => {
+    const row = Math.floor(i / cols);
+    const col = i % cols;
+    img.style.left = startX + col * spacingX + "px";
+    img.style.top  = startY + row * spacingY + "px";
+  });
+
+  showFinal();
+}
+
+/* STEP 3: Heart + final photo */
+function showFinal() {
+  const heart = document.createElement("div");
+  heart.id = "heart";
+  heart.innerText = "❤️";
+  document.body.appendChild(heart);
+  setTimeout(() => heart.style.opacity = 1, 500);
+
+  const finalImg = document.createElement("img");
+  finalImg.id = "finalPhoto";
+  finalImg.src = images[images.length - 1];
+  document.body.appendChild(finalImg);
+
+  requestAnimationFrame(() => {
+    finalImg.style.opacity = 1;
+    finalImg.style.transform = "translate(-50%, -50%) scale(1)";
+  });
+
+  const text = document.createElement("div");
+  text.id = "loveText";
+  text.innerText = "I love you forever ❤️";
+  document.body.appendChild(text);
+
+  setTimeout(() => text.style.opacity = 1, 2000);
+}
+</script>
+
+</body>
+</html>
